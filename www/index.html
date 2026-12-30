@@ -351,10 +351,11 @@ cam.fov+=((dash?112:boost?88:70)-cam.fov)*dt*4;cam.updateProjectionMatrix();
 let lock=null,best=.82;for(const e of foes){const d=e.m.position.clone().sub(me.position),l=d.length(),a=d.normalize().dot(f);if(l<1100&&a>best){best=a;lock=e}}
 if(wantUlt&&st.ult&&foes.length){const near=foes.slice().sort((a,b)=>a.m.position.distanceTo(me.position)-b.m.position.distanceTo(me.position));
 shoot(me.position,f,true,lock||foes.find(e=>e.boss)||near[0],true);const u=shots[shots.length-1];u.ult=true;u.life=20;u.m.scale.multiplyScalar(2);st.ult=0}
-wantUlt=wantMissile=false;$('hb').textContent=st.armor>0?'SHIELD '+st.armor:st.used?'SPENT':'SHIELD';$('mb').textContent='MISSILE '+st.mis;$('kb').textContent=st.ult?'Auto-strike (R): 1':'Auto-strike used';st.gun-=dt;st.mc-=dt;st.lock=lock;
+wantUlt=false;$('hb').textContent=st.armor>0?'SHIELD '+st.armor:st.used?'SPENT':'SHIELD';$('mb').textContent='MISSILE '+st.mis;$('kb').textContent=st.ult?'Auto-strike (R): 1':'Auto-strike used';st.gun-=dt;st.mc-=dt;st.lock=lock;
 if((K.fire||firing||tap||best>.975&&lock)&&st.gun<=0){tap=false;st.gun=.09;const muzzle=me.localToWorld(V(-1.3,.2,-3));
 shoot(muzzle,(lock&&best>.94?lock.m.position.clone().sub(muzzle).normalize():f.clone()).add(V(R()-.5,R()-.5,R()-.5).multiplyScalar(.008)).normalize(),true);puff(muzzle.addScaledVector(f,3),new T.Color(5,3,1),3.5,.05);rattle()}
-if((K.missile||wantMissile)&&st.mc<=0&&st.mis>0&&lock){wantMissile=false;st.mc=.8;st.mis--;shoot(me.position,f,true,lock,true)}
+if((K.missile||wantMissile)&&st.mc<=0&&st.mis>0&&foes.length){const aim=lock||foes.reduce((a,b)=>a.m.position.distanceTo(me.position)<b.m.position.distanceTo(me.position)?a:b);
+st.mc=.8;st.mis--;shoot(me.position,f,true,aim,true)}wantMissile=false;
 for(const e of foes){e.t-=dt;if(e.t<0){e.t=3+R()*4;e.atk=e.hunter||R()<.6;e.off.set((R()-.5)*700,(R()-.5)*150,(R()-.5)*700)}
 const near=e.m.position.distanceTo(me.position);if(near<170)e.atk=false;
 const goal=e.atk?me.position.clone():me.position.clone().addScaledVector(f,380).addScaledVector(e.off,.5);goal.y=Math.max(goal.y,height(e.m.position.x,e.m.position.z)+90,160);
@@ -380,7 +381,7 @@ else{s.m.position.addScaledVector(d.normalize(),950*dt);puff(s.m.position,new T.
 if(s.life<=0)scene.remove(s.m);continue}
 if(s.seek){const want=me.position.clone().sub(s.m.position).normalize(),dir=s.v.clone().normalize(),ang=dir.angleTo(want);
 if(ang>1.5)s.seek=false;else s.v.copy(dir.lerp(want,Math.min(1,1.1*dt/(ang||1))).setLength(270));puff(s.m.position,new T.Color(2,.5,.3),5,.5)}
-if(s.homing){if(s.tgt.hp>0)s.v.lerp(s.tgt.m.position.clone().sub(s.m.position).setLength(420),Math.min(1,dt*5));puff(s.m.position,new T.Color(1,.6,.4),5,.5)}
+if(s.homing){if(s.tgt.hp>0)s.v.lerp(s.tgt.m.position.clone().sub(s.m.position).setLength(420),Math.min(1,dt*5)).setLength(420);puff(s.m.position,new T.Color(1,.6,.4),5,.5)}
 const a=s.m.position.clone();s.m.position.addScaledVector(s.v,dt);s.m.lookAt(a.clone().addScaledVector(s.v,2));
 const seg=new T.Line3(a,s.m.position),c=V();
 const hit=p=>seg.closestPointToPoint(p,true,c).distanceTo(p)<(s.own?22:12);
